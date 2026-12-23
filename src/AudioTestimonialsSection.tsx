@@ -42,7 +42,7 @@ export const audioTestimonialsData: TestimonialAudioItem[] = [
     location: 'Atendimento Conectare',
     title: '“O acompanhamento foi fundamental para o desenvolvimento da fala do Manoel.”',
     quote: 'Sempre que converso com outras mães, faço questão de falar o quanto foi fundamental o Manoel fazer esse acompanhamento com vocês da Conectare. Mesmo sendo online, o tratamento funciona muito bem e fez toda a diferença no desenvolvimento dele. É um cuidado muito especial e importante para a nossa família.',
-    audioSrc: '/audio/depoimento-manoel-infantil.mp4',
+    audioSrc: '/audio/depoimento-manoel-infantil.m4a',
     durationSec: 47,
     rating: 5,
     initials: 'MM',
@@ -57,7 +57,7 @@ export const audioTestimonialsData: TestimonialAudioItem[] = [
     location: 'Atendimento Conectare',
     title: '“Recuperei o conforto e a segurança na minha voz com a terapia.”',
     quote: 'Eu só tenho a agradecer imensamente à equipe Conectare por todo o carinho, paciência e dedicação no meu tratamento. A evolução na minha voz foi maravilhosa, sinto uma diferença enorme no meu dia a dia e agora consigo me comunicar com leveza e segurança. Muito obrigada!',
-    audioSrc: '/audio/depoimento-voz-adulta.mp4',
+    audioSrc: '/audio/depoimento-voz-adulta.m4a',
     durationSec: 17,
     rating: 5,
     initials: 'PV',
@@ -81,6 +81,7 @@ export default function AudioTestimonialsSection({
   const [isMuted, setIsMuted] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [showFullTranscript, setShowFullTranscript] = useState(false);
+  const [hasAudioError, setHasAudioError] = useState(false);
 
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
   const activeTestimonial = audioTestimonialsData[activeIndex];
@@ -91,6 +92,7 @@ export default function AudioTestimonialsSection({
     setDuration(activeTestimonial.durationSec);
     setIsLoadingAudio(false);
     setShowFullTranscript(false);
+    setHasAudioError(false);
 
     if (audioElementRef.current) {
       audioElementRef.current.pause();
@@ -132,6 +134,11 @@ export default function AudioTestimonialsSection({
     const onPause = () => setIsPlaying(false);
     const onWaiting = () => setIsLoadingAudio(true);
     const onCanPlay = () => setIsLoadingAudio(false);
+    const onError = () => {
+      setIsLoadingAudio(false);
+      setIsPlaying(false);
+      setHasAudioError(true);
+    };
 
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('ended', onEnded);
@@ -139,6 +146,8 @@ export default function AudioTestimonialsSection({
     audio.addEventListener('pause', onPause);
     audio.addEventListener('waiting', onWaiting);
     audio.addEventListener('canplay', onCanPlay);
+    audio.addEventListener('error', onError);
+    audio.addEventListener('loadedmetadata', onTimeUpdate);
 
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate);
@@ -147,6 +156,8 @@ export default function AudioTestimonialsSection({
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('waiting', onWaiting);
       audio.removeEventListener('canplay', onCanPlay);
+      audio.removeEventListener('error', onError);
+      audio.removeEventListener('loadedmetadata', onTimeUpdate);
     };
   }, []);
 
@@ -157,12 +168,14 @@ export default function AudioTestimonialsSection({
     if (isPlaying) {
       audio.pause();
     } else {
+      setHasAudioError(false);
       setIsLoadingAudio(true);
       audio.play().then(() => {
         setIsLoadingAudio(false);
       }).catch((err) => {
         console.warn('Audio play request failed:', err);
         setIsLoadingAudio(false);
+        setHasAudioError(true);
       });
     }
   };
@@ -329,6 +342,7 @@ export default function AudioTestimonialsSection({
                     <div className="relative flex items-center group cursor-pointer">
                       <input
                         type="range"
+                        aria-label="Posição do áudio"
                         min={0}
                         max={duration || 100}
                         step={0.1}
@@ -381,6 +395,12 @@ export default function AudioTestimonialsSection({
                 </div>
               </div>
 
+              {hasAudioError && (
+                <p role="alert" className="text-sm text-white/75">
+                  Não foi possível reproduzir o áudio. Toque em reproduzir para tentar novamente.
+                </p>
+              )}
+
             </div>
 
             {/* Right Column: 3D Audio Orb Visualizer */}
@@ -425,6 +445,17 @@ export default function AudioTestimonialsSection({
           </div>
 
         </div>
+
+        {!isStandalonePage && onNavigate && (
+          <div className="mt-8 text-center">
+            <button
+              onClick={() => onNavigate('/depoimentos')}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-warm-gray hover:text-sunray transition-colors"
+            >
+              Ver todos os depoimentos <ArrowRight size={16} />
+            </button>
+          </div>
+        )}
 
       </div>
     </section>
