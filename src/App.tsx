@@ -8,6 +8,8 @@ import ProcedimentoPage from './ProcedimentoPage';
 import DiagnosticoPage from './DiagnosticoPage';
 import DepoimentosPage from './DepoimentosPage';
 import AudioTestimonialsSection from './AudioTestimonialsSection';
+import MaisUmAnoSection from './MaisUmAnoSection';
+import { campanhaJaneiro } from './campanhaJaneiro';
 import { 
   ChevronDown, 
   Menu, 
@@ -173,6 +175,7 @@ function SpecialtyCard({ item, variants, onNavigate }: { item: any; variants: an
 }
 
 function Home({ onNavigate }: { onNavigate: (path: string) => void }) {
+  const campanha = campanhaJaneiro();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
@@ -429,18 +432,29 @@ function Home({ onNavigate }: { onNavigate: (path: string) => void }) {
               Fonoaudiologia 100% On-line
             </span>
             <h1 className="text-5xl md:text-7xl font-serif text-warm-gray mb-10 leading-[1.05] tracking-tight">
-              Fonoaudiologia especializada para <br />
-              <span className="italic font-light text-sunray">todas as fases da vida</span>
+              {campanha ? (
+                <>
+                  {campanha.anoJaComecou ? 'Mais um ano começou.' : 'Mais um ano vai começar.'} <br />
+                  <span className="italic font-light text-sunray">Com a mesma insegurança ao falar?</span>
+                </>
+              ) : (
+                <>
+                  Fonoaudiologia especializada para <br />
+                  <span className="italic font-light text-sunray">todas as fases da vida</span>
+                </>
+              )}
             </h1>
             <p className="text-lg md:text-xl text-gray-900 mb-12 max-w-xl leading-relaxed font-semibold">
-              Atendimento online para crianças, adolescentes, adultos e idosos nas áreas de fala, linguagem, voz, comunicação, motricidade orofacial, disfagia, afasia e TEA.
+              {campanha
+                ? 'Você não precisa passar 2027 evitando falar. Dê o primeiro passo com fonoaudiólogas especialistas, on-line, para você, seu filho ou alguém da família.'
+                : 'Atendimento online para crianças, adolescentes, adultos e idosos nas áreas de fala, linguagem, voz, comunicação, motricidade orofacial, disfagia, afasia e TEA.'}
             </p>
             <div className="flex flex-col sm:flex-row gap-6">
               <button 
                 onClick={() => onNavigate('/diagnostico')}
                 className="bg-sunray text-gray-900 px-10 py-5 rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:scale-105 transition-all shadow-2xl shadow-sunray/20 cursor-pointer"
               >
-                Quero saber como funciona
+                {campanha ? 'Quero dar o primeiro passo' : 'Quero saber como funciona'}
               </button>
               <a 
                 href="#especialidades" 
@@ -517,6 +531,8 @@ function Home({ onNavigate }: { onNavigate: (path: string) => void }) {
         </div>
 
       </header>
+
+      {campanha && <MaisUmAnoSection onNavigate={onNavigate} />}
 
       {/* Audio Testimonials Section - Visualizador 3D Orb Conectare */}
       <AudioTestimonialsSection onNavigate={onNavigate} />
@@ -940,15 +956,24 @@ function Home({ onNavigate }: { onNavigate: (path: string) => void }) {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="container mx-auto max-w-6xl bg-off-white/95 rounded-[4rem] p-16 md:p-32 text-center border border-blond shadow-sm relative overflow-hidden"
+          className={`container mx-auto max-w-6xl bg-off-white/95 rounded-[4rem] ${campanha ? 'px-8 py-16' : 'p-16'} md:p-32 text-center border border-blond shadow-sm relative overflow-hidden`}
         >
           {/* Decorative Blobs */}
           <div className="organic-blob w-72 h-72 bg-sunray/10 -top-20 -right-20" />
           <div className="organic-blob w-64 h-64 bg-blond/40 -bottom-20 -left-20" />
           
-          <h2 className="text-6xl md:text-8xl font-serif leading-[0.95] text-warm-gray mb-12 tracking-tighter">
-            Pronto para melhorar <br />
-            <span className="italic font-light text-sunray underline decoration-blond underline-offset-8">sua queixa</span>?
+          <h2 className={`${campanha ? 'text-5xl' : 'text-6xl'} md:text-8xl font-serif leading-[0.95] text-warm-gray mb-12 tracking-tighter`}>
+            {campanha ? (
+              <>
+                Que 2027 não seja <br />
+                <span className="italic font-light text-sunray underline decoration-blond underline-offset-8">mais um ano igual</span>.
+              </>
+            ) : (
+              <>
+                Pronto para melhorar <br />
+                <span className="italic font-light text-sunray underline decoration-blond underline-offset-8">sua queixa</span>?
+              </>
+            )}
           </h2>
           <p className="text-xl md:text-2xl text-gray-900 mb-16 max-w-2xl mx-auto leading-relaxed font-semibold">
             Dê o primeiro passo hoje para uma melhor qualidade de vida sua, do seu filho ou seu familiar. Atendimento acolhedor e humanizado a um clique.
